@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>动物塑 · 潜意识测试</title>
+    <style>
+        :root {
+            --primary-color: #4a6c58; /* 森林绿 */
+            --accent-color: #d4a373; /* 大地黄 */
+            --bg-color: #f7f9f5; /* 云雾白 */
+            --text-color: #333333;
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 10% 10%, rgba(74, 108, 88, 0.1) 0px, transparent 50%),
+                radial-gradient(at 90% 90%, rgba(212, 163, 115, 0.1) 0px, transparent 50%);
+            margin: 0;
+            padding: 0;
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* 动画类 */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 首页样式 */
+        .intro-card {
+            text-align: center;
+            background: var(--glass-bg);
+            padding: 40px 20px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .title {
+            font-size: 2.2rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(74, 108, 88, 0.3);
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 题目样式 */
+        .quiz-container {
+            display: none;
+            background: var(--glass-bg);
+            padding: 30px 20px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background-color: #eee;
+            border-radius: 3px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--accent-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            font-weight: 500;
+            line-height: 1.5;
+            color: #2c3e50;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 1px solid #e0e0e0;
+            padding: 15px 20px;
+            text-align: left;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+            color: #555;
+        }
+
+        .option-btn:hover, .option-btn:active {
+            background-color: #f0f7f4;
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        /* 结果页样式 */
+        .result-container {
+            display: none;
+            text-align: center;
+        }
+
+        .result-card {
+            background: white;
+            padding: 40px 25px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+
+        .animal-icon {
+            font-size: 5rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .animal-name {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .animal-tag {
+            display: inline-block;
+            background-color: #f0f7f4;
+            color: var(--primary-color);
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+
+        .animal-desc {
+            text-align: justify;
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+
+        /* 新增：天赋与建议板块 */
+        .analysis-box {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .analysis-item {
+            background-color: #f8fcf9;
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid #eef5f0;
+        }
+
+        .analysis-title {
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .analysis-content {
+            font-size: 0.9rem;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .keywords {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .keyword {
+            font-size: 0.8rem;
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        /* 底部水印 */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-size: 0.8rem;
+            margin-top: auto;
+            border-top: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .watermark {
+            font-weight: 500;
+            letter-spacing: 1px;
+            opacity: 0.8;
+        }
+
+        /* 加载动画 */
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 50px;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- 1. 首页 -->
+        <div id="intro" class="intro-card fade-in">
+            <div style="font-size: 4rem; margin-bottom: 10px;">🌲</div>
+            <h1 class="title">心灵动物塑</h1>
+            <p class="subtitle">在潜意识的深处，栖息着属于你的灵魂动物。<br>通过40道情境共鸣题，<br>穿越迷雾，寻找那个真实的自己。</p>
+            <button class="btn" onclick="startQuiz()">开始探索</button>
+            <p style="margin-top: 15px; font-size: 0.8rem; color: #888;">预计用时：5-8分钟</p>
+        </div>
+
+        <!-- 2. 测试页 -->
+        <div id="quiz" class="quiz-container">
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill"></div>
+            </div>
+            <div id="questionText" class="question-text"></div>
+            <div id="optionsGrid" class="options-grid"></div>
+        </div>
+
+        <!-- 3. 加载页 -->
+        <div id="loader" class="loader">
+            <div class="spinner"></div>
+            <p>正在连接你的潜意识...</p>
+        </div>
+
+        <!-- 4. 结果页 -->
+        <div id="result" class="result-container">
+            <div class="result-card fade-in">
+                <div id="resultIcon" class="animal-icon"></div>
+                <h2 id="resultName" class="animal-name"></h2>
+                <div id="resultEn" style="color:#999; font-size:0.9rem; margin-bottom:10px;"></div>
+                <span id="resultTag" class="animal-tag"></span>
+                
+                <div id="resultKeywords" class="keywords"></div>
+                
+                <div id="resultDesc" class="animal-desc"></div>
+
+                <!-- 新增：分析板块 -->
+                <div class="analysis-box">
+                    <div class="analysis-item">
+                        <div class="analysis-title">✨ 天赋指向</div>
+                        <div id="resultTalent" class="analysis-content"></div>
+                    </div>
+                    <div class="analysis-item">
+                        <div class="analysis-title">🌱 建议方向</div>
+                        <div id="resultCareer" class="analysis-content"></div>
+                    </div>
+                </div>
+                
+                <div style="background:#f9f9f9; padding:15px; border-radius:10px; font-size:0.85rem; color:#666;">
+                    长按截图保存你的灵魂动物卡片 📸
+                </div>
+            </div>
+            <button class="btn" onclick="restartQuiz()">重新测试</button>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <div class="watermark">小红书—心灵栖息树原创 侵权必究</div>
+    </div>
+
+    <script>
+        // === 1. 数据配置 (15种动物，新增 talent 和 career) ===
+        const animals = {
+            lion: {
+                name: "荒原雄狮",
+                en: "The Lion",
+                icon: "🦁",
+                tag: "天生的王者 · 掌控力",
+                keywords: ["自信", "保护欲", "领导力", "直率"],
+                desc: "你的灵魂如雄狮般炽热而坚定。你拥有天生的气场，在人群中总是不自觉地成为焦点。你并非刻意追求权力，但由于你极强的责任感和决断力，大家愿意跟随你。你的内心其实很柔软，对于被划入'自己人'范畴的存在，你会展现出毫无保留的慷慨与保护欲。虽然有时显得霸道，但那只是你维护秩序的方式。",
+                talent: "核心统筹力、关键时刻的决断力、凝聚团队的感染力。",
+                career: "创业者、团队管理者、导演/制片人、政治或公关领域。"
+            },
+            wolf: {
+                name: "雪境孤狼",
+                en: "The Wolf",
+                icon: "🐺",
+                tag: "冷静的智者 · 忠诚",
+                keywords: ["洞察", "团队", "边界感", "坚韧"],
+                desc: "你像狼一样，拥有极高的智商和敏锐的直觉。你既能享受孤独，也能在团队中发挥核心作用。你对外界保持着警惕，不会轻易交心，但一旦认定了一个人，便是终身的忠诚。你做事有计划、有条理，厌恶背叛和肤浅。在复杂的环境中，你总能冷静地找到最优解，是值得信赖的伙伴。",
+                talent: "敏锐的战略眼光、系统化思维、危机处理能力。",
+                career: "战略顾问、金融分析师、律师、刑侦/调查类工作。"
+            },
+            cat: {
+                name: "月下灵猫",
+                en: "The Cat",
+                icon: "🐱",
+                tag: "独立的灵魂 · 自我",
+                keywords: ["优雅", "独立", "神秘", "随性"],
+                desc: "你拥有猫一般迷人的特质：独立、优雅且难以捉摸。你非常在乎自我的感受，不会为了迎合他人而委屈自己。你有自己的节奏，外界的喧嚣很难打扰到你内心的秩序。你喜欢观察多于参与，对他人的情绪变化极其敏感。虽然外表高冷，但在信任的人面前，你会展现出极度粘人和柔软的一面。",
+                talent: "独特的审美感知、敏锐的情绪捕捉力、独立创作能力。",
+                career: "自由撰稿人、设计师、心理咨询师、艺术创作者。"
+            },
+            retriever: {
+                name: "暖阳金毛",
+                en: "Golden Retriever",
+                icon: "🦮",
+                tag: "治愈的天使 · 热情",
+                keywords: ["温暖", "乐观", "包容", "真诚"],
+                desc: "你是行走的小太阳，拥有像金毛犬一样治愈人心的力量。你真诚、友善，总是愿意看到世界美好的一面。朋友们喜欢向你倾诉，因为你不仅善于倾听，还能提供正向的情绪价值。你很难记仇，相信'吃亏是福'，但并不代表你傻，你只是选择用善意去化解冲突。你的存在本身就是一种安慰。",
+                talent: "卓越的共情能力、人际关系的润滑剂、传递快乐的天赋。",
+                career: "教育工作者、人力资源(HR)、社区运营、护理/疗愈行业。"
+            },
+            owl: {
+                name: "静夜猫头鹰",
+                en: "The Owl",
+                icon: "🦉",
+                tag: "深邃的哲人 · 洞悉",
+                keywords: ["理智", "博学", "内省", "冷静"],
+                desc: "你像猫头鹰一样，习惯在众人沉睡时思考。你拥有超越常人的洞察力，喜欢探究事物的本质。由于你思考得太深，有时会显得与周围环境格格不入，甚至有些'社恐'。你不需要太多的社交，知识和精神世界的富足才是你安全感的来源。你是一个极好的观察者，总是能看穿谎言。",
+                talent: "深度思考力、逻辑架构搭建、透过现象看本质的能力。",
+                career: "学者/研究员、程序员、数据科学家、哲学家/作家。"
+            },
+            dolphin: {
+                name: "自由海豚",
+                en: "The Dolphin",
+                icon: "🐬",
+                tag: "快乐的精灵 · 灵动",
+                keywords: ["自由", "聪慧", "社交", "和平"],
+                desc: "你是自由自在的海豚，拥有极高的情商和创造力。你讨厌束缚和刻板的规则，追求精神上的绝对自由。你在社交场合游刃有余，能用幽默化解尴尬。你非常重视和谐，不愿意发生正面冲突。你的思维跳跃，总是能提出天马行空的想法。对你来说，人生就是一场有趣的游戏，体验比结果更重要。",
+                talent: "语言表达天赋、创意思维、快速适应环境的能力。",
+                career: "主持人/演说家、市场营销、活动策划、旅游/体验设计师。"
+            },
+            rabbit: {
+                name: "迷雾白兔",
+                en: "The Rabbit",
+                icon: "🐰",
+                tag: "温柔的守望者 · 细腻",
+                keywords: ["敏感", "谨慎", "善良", "敏捷"],
+                desc: "你的内心像兔子一样柔软且警觉。你对他人的情绪变化有着雷达般的感知力，这让你非常体贴，但也容易因此受伤。你在陌生环境中会保持高度戒备，习惯先观察再行动。你追求安稳的生活，厌恶风险和激烈的竞争。你外表柔弱，但遇到危急时刻，你的反应速度和逃生智慧会让人惊叹。",
+                talent: "风险感知力、细腻的服务意识、对细节的极致把控。",
+                career: "财务会计、行政助理、图书管理员、品质监控。"
+            },
+            capybara: {
+                name: "佛系水豚",
+                en: "Capybara",
+                icon: "🥔", // 形象代替
+                tag: "情绪稳定之神 · 钝感",
+                keywords: ["平和", "包容", "稳定", "淡定"],
+                desc: "你是动物界的'情绪稳定大师'水豚。无论周围发生什么天崩地裂的大事，你都能保持一种'泰山崩于前而色不变'的淡定。你身上有一种神奇的魔力，让周围的人感到放松。你不争不抢，知足常乐，拥有极强的钝感力，这保护了你免受外界负能量的侵扰。你是大家公认的最好相处的人。",
+                talent: "超强的情绪稳定性、耐性、营造舒适氛围的能力。",
+                career: "公务员、客服主管、调解员、冥想/瑜伽导师。"
+            },
+            badger: {
+                name: "平头哥蜜獾",
+                en: "Honey Badger",
+                icon: "🦡",
+                tag: "无畏的战士 · 逆鳞",
+                keywords: ["勇敢", "固执", "行动派", "无畏"],
+                desc: "你像蜜獾一样，拥有'生死看淡，不服就干'的人生信条。你不在乎别人的看法，只在这个是否触碰了你的底线。一旦被激怒，无论对方多么强大，你都会死磕到底。你有极强的执行力，想到就会去做，从不拖泥带水。虽然脾气有点暴躁，但你极其真实，从不玩弄心机。",
+                talent: "无畏的开拓精神、超强的执行力、打破常规的勇气。",
+                career: "独立创业、销售冠军、探险家/外勤、极限运动教练。"
+            },
+            fox: {
+                name: "赤色灵狐",
+                en: "The Fox",
+                icon: "🦊",
+                tag: "机智的策士 · 魅力",
+                keywords: ["机灵", "变通", "魅力", "策略"],
+                desc: "你拥有狐狸般的机智与魅力。你非常懂得审时度势，能根据环境迅速调整自己的状态。你擅长利用规则来达成目的，而不是被规则束缚。你有一种独特的吸引力，既带点危险的气息，又让人忍不住靠近。你在感情和人际关系中游刃有余，是天生的策略家。",
+                talent: "资源整合能力、谈判技巧、灵活的变通思维。",
+                career: "投资人、商务谈判、经纪人、咨询顾问。"
+            },
+            deer: {
+                name: "林间神鹿",
+                en: "The Deer",
+                icon: "🦌",
+                tag: "高洁的隐士 · 灵性",
+                keywords: ["优雅", "回避", "纯净", "直觉"],
+                desc: "你像神鹿一样，自带一种不食人间烟火的气质。你对美、艺术和精神世界有着极高的追求。你有点精神洁癖，无法忍受粗俗和混乱。面对压力，你的第一反应往往是回避，躲进自己的小世界里。你的直觉非常准，往往能感知到还未发生的危险。你是那个在喧嚣世界中守护内心净土的人。",
+                talent: "艺术审美天赋、直觉灵感、对纯粹精神的感知力。",
+                career: "艺术家、诗人/作家、身心灵疗愈师、非遗传承人。"
+            },
+            quokka: {
+                name: "短尾矮袋鼠",
+                en: "Quokka",
+                icon: "🐿️", // 近似替代
+                tag: "快乐制造机 · 亲和",
+                keywords: ["乐天", "讨喜", "单纯", "好奇"],
+                desc: "你是世界上最快乐的动物——短尾矮袋鼠。你的笑容是你的招牌，你似乎天生就没有烦恼。你对世界充满了好奇心，哪怕受过伤，也依然愿意相信陌生人。你的这种单纯不是傻，而是一种选择相信美好的智慧。只要有你在的地方，就不会有冷场和阴霾。",
+                talent: "感染力极强的亲和力、无论何境都能发现乐趣的能力。",
+                career: "幼儿教育、自媒体博主、乐园向导、宠物行业。"
+            },
+            whale: {
+                name: "深海蓝鲸",
+                en: "Blue Whale",
+                icon: "🐋",
+                tag: "孤独的巨擘 · 宏大",
+                keywords: ["深沉", "包容", "悲悯", "孤独"],
+                desc: "你的灵魂像蓝鲸一样宏大而深沉。你思考的问题往往关乎宇宙、生命和本质。你拥有海纳百川的包容力，但也伴随着深深的孤独感，因为很少有人能真正理解你的频率（52赫兹）。你表面沉默寡言，内心却翻涌着强烈的情感。你是一个温柔的巨人，默默承载着许多秘密。",
+                talent: "宏观视野、深沉的悲悯心、能够承载巨大压力的耐力。",
+                career: "公益组织领袖、海洋/环保学者、长篇小说家、神职人员。"
+            },
+            manul: {
+                name: "荒漠兔狲",
+                en: "Pallas's Cat",
+                icon: "🐱", // 使用猫代替，文案区分
+                tag: "社恐的表情包 · 警惕",
+                keywords: ["独处", "个性", "防备", "可爱"],
+                desc: "你像兔狲一样，长相呆萌但性格凶猛（其实是超强的自我保护）。你是顶级的'社恐'患者，极其看重个人领地。如果有人不经允许闯入你的生活，你会立刻炸毛。你有着非常独特的幽默感和审美，不喜欢随波逐流。虽然你总是一副'莫挨老子'的表情，但这正是你的可爱之处。",
+                talent: "独特的个人风格、极强的边界意识、专注力。",
+                career: "独立开发者、手工匠人、自由插画师、网络安全专家。"
+            },
+            shoebill: {
+                name: "静止鲸头鹳",
+                en: "Shoebill",
+                icon: "🦢", // 鸟类替代
+                tag: "呆萌的绅士 · 专注",
+                keywords: ["礼貌", "发呆", "执着", "独特"],
+                desc: "你是独树一帜的鲸头鹳。你经常会陷入长时间的'发呆'状态，其实是在进行深度的精神漫游。你对认定的事情非常执着，甚至有点一根筋。你非常有礼貌（见到人会鞠躬），但又经常做出让人摸不着头脑的行为。你在人群中是个怪咖，但懂你的人会把你视若珍宝。",
+                talent: "惊人的耐心、对单一领域的极致钻研、不被外界干扰的定力。",
+                career: "科研实验人员、文物修复师、精算师、特殊技能专家。"
+            }
+        };
+
+        // === 2. 题目配置 (40题，潜意识向) ===
+        // 每个选项对应增加特定动物的分数
+        const questions = [
+            { t: "1. 清晨醒来，你希望窗外的景色是：", o: [
+                { t: "云雾缭绕的深山古寺", s: ["owl", "deer", "manul"] },
+                { t: "阳光洒满的繁忙集市", s: ["retriever", "quokka", "dolphin"] },
+                { t: "一望无际的荒原或沙漠", s: ["lion", "wolf", "badger"] },
+                { t: "静谧无人的深蓝海边", s: ["whale", "cat", "capybara"] }
+            ]},
+            { t: "2. 走进一个神秘洞穴，你会选择拿起哪样东西防身？", o: [
+                { t: "一把沉重的铁剑", s: ["lion", "badger"] },
+                { t: "一根雕花的魔杖", s: ["fox", "owl"] },
+                { t: "一张精密的地图", s: ["wolf", "rabbit"] },
+                { t: "一个能照亮前路的提灯", s: ["deer", "retriever"] }
+            ]},
+            { t: "3. 遇到一个哭泣的孩子，你的第一反应是：", o: [
+                { t: "过去逗他开心", s: ["quokka", "dolphin", "retriever"] },
+                { t: "默默递上一张纸巾", s: ["rabbit", "capybara"] },
+                { t: "寻找他的父母", s: ["wolf", "owl"] },
+                { t: "有些不知所措，远远看着", s: ["manul", "cat", "shoebill"] }
+            ]},
+            { t: "4. 如果变成一种天气，你希望是：", o: [
+                { t: "席卷一切的暴风雨", s: ["lion", "badger"] },
+                { t: "温暖和煦的春风", s: ["capybara", "retriever"] },
+                { t: "难以捉摸的浓雾", s: ["cat", "fox", "deer"] },
+                { t: "寂静清冷的初雪", s: ["wolf", "whale"] }
+            ]},
+            { t: "5. 参加聚会时，你通常处于什么状态？", o: [
+                { t: "全场焦点，掌控话题", s: ["lion", "dolphin"] },
+                { t: "在角落安静观察", s: ["owl", "cat", "manul"] },
+                { t: "忙着照顾每个人的感受", s: ["retriever", "quokka"] },
+                { t: "只和熟悉的一两个人聊天", s: ["rabbit", "shoebill"] }
+            ]},
+            { t: "6. 面对突如其来的批评，你内心更倾向于：", o: [
+                { t: "立刻反击，绝不吃亏", s: ["badger", "lion"] },
+                { t: "表面接受，心里不屑", s: ["cat", "fox"] },
+                { t: "感到委屈，反思自己", s: ["rabbit", "deer"] },
+                { t: "无所谓，左耳进右耳出", s: ["capybara", "shoebill"] }
+            ]},
+            { t: "7. 你更喜欢哪种类型的艺术作品？", o: [
+                { t: "宏大叙事的史诗电影", s: ["whale", "lion"] },
+                { t: "烧脑悬疑的推理小说", s: ["wolf", "owl", "fox"] },
+                { t: "治愈清新的插画", s: ["quokka", "rabbit", "retriever"] },
+                { t: "抽象怪诞的现代艺术", s: ["cat", "manul", "shoebill"] }
+            ]},
+            { t: "8. 独自走在夜路上，听到身后有脚步声，你会：", o: [
+                { t: "猛地回头确认", s: ["badger", "wolf"] },
+                { t: "加快脚步迅速离开", s: ["rabbit", "deer"] },
+                { t: "假装打电话寻找安全感", s: ["cat", "fox"] },
+                { t: "停下来等待对方先过", s: ["capybara", "whale"] }
+            ]},
+            { t: "9. 你理想中的休息日是如何度过的？", o: [
+                { t: "呼朋唤友去户外探险", s: ["dolphin", "retriever"] },
+                { t: "宅在家里睡到自然醒", s: ["cat", "capybara", "sloth"] }, // sloth not in result but maps to chill
+                { t: "去图书馆或博物馆", s: ["owl", "shoebill"] },
+                { t: "一个人去陌生的城市漫步", s: ["wolf", "fox"] }
+            ]},
+            { t: "10. 如果世界末日来临，只剩最后一小时，你会：", o: [
+                { t: "和最爱的人紧紧相拥", s: ["retriever", "rabbit"] },
+                { t: "吃顿好的，享受最后时刻", s: ["quokka", "capybara"] },
+                { t: "静静地看着天空倒塌", s: ["whale", "shoebill", "deer"] },
+                { t: "试图寻找最后的生机", s: ["lion", "wolf", "badger"] }
+            ],},
+            { t: "11. 你觉得“力量”这个词更接近于：", o: [
+                { t: "控制与征服", s: ["lion", "badger"] },
+                { t: "智慧与策略", s: ["fox", "owl"] },
+                { t: "忍耐与包容", s: ["capybara", "whale"] },
+                { t: "爱与连接", s: ["retriever", "dolphin"] }
+            ]},
+            { t: "12. 在团队合作中，你最讨厌哪种人？", o: [
+                { t: "犹豫不决拖后腿的", s: ["lion", "wolf"] },
+                { t: "情绪化乱发脾气的", s: ["capybara", "rabbit"] },
+                { t: "虚伪抢功劳的", s: ["badger", "fox"] },
+                { t: "各种插话不听指挥的", s: ["owl", "cat"] }
+            ]},
+            { t: "13. 看到一朵花在悬崖边盛开，你会：", o: [
+                { t: "感叹它的生命力", s: ["retriever", "quokka"] },
+                { t: "担心它会被风吹落", s: ["rabbit", "deer"] },
+                { t: "想办法把它摘下来（或拍下来）", s: ["fox", "cat"] },
+                { t: "觉得它很孤独", s: ["whale", "wolf"] }
+            ]},
+            { t: "14. 你认为自己最大的缺点是：", o: [
+                { t: "太过强势或固执", s: ["lion", "badger"] },
+                { t: "太过敏感或想太多", s: ["rabbit", "whale"] },
+                { t: "懒散或缺乏上进心", s: ["capybara", "shoebill"] },
+                { t: "难以真正信任他人", s: ["wolf", "manul"] }
+            ]},
+            { t: "15. 朋友向你借钱迟迟不还，你会：", o: [
+                { t: "直接开口要，天经地义", s: ["lion", "badger"] },
+                { t: "暗示几次，不好意思直说", s: ["rabbit", "deer"] },
+                { t: "通过共同朋友去提醒", s: ["fox", "dolphin"] },
+                { t: "算了，当花钱买教训", s: ["capybara", "retriever"] }
+            ]},
+            { t: "16. 假如必须要去流浪，你会选择带上：", o: [
+                { t: "一只忠诚的狗", s: ["wolf", "retriever"] },
+                { t: "一本写满字的日记", s: ["owl", "whale"] },
+                { t: "一把锋利的匕首", s: ["badger", "manul"] },
+                { t: "一把吉他或乐器", s: ["dolphin", "quokka"] }
+            ]},
+            { t: "17. 被误解时，你的第一反应通常是：", o: [
+                { t: "极力解释，证明清白", s: ["retriever", "rabbit"] },
+                { t: "愤怒，并在意图报复", s: ["badger", "fox"] },
+                { t: "沉默，时间会证明一切", s: ["whale", "owl"] },
+                { t: "无所谓，信不信由你", s: ["cat", "manul"] }
+            ]},
+            { t: "18. 你觉得哪种颜色最能代表你的灵魂？", o: [
+                { t: "热烈的红或金", s: ["lion", "fox"] },
+                { t: "深邃的蓝或紫", s: ["whale", "owl", "wolf"] },
+                { t: "清新的绿或白", s: ["deer", "rabbit", "quokka"] },
+                { t: "温暖的橙或黄", s: ["retriever", "capybara", "dolphin"] }
+            ]},
+            { t: "19. 在一段感情中，你最看重：", o: [
+                { t: "忠诚与承诺", s: ["wolf", "retriever"] },
+                { t: "空间与自由", s: ["cat", "dolphin", "manul"] },
+                { t: "激情与崇拜", s: ["lion", "fox"] },
+                { t: "理解与默契", s: ["whale", "owl", "capybara"] }
+            ]},
+            { t: "20. 面对未知的挑战（如跳伞），你会：", o: [
+                { t: "兴奋，迫不及待", s: ["badger", "dolphin"] },
+                { t: "犹豫，但为了面子会去", s: ["lion", "fox"] },
+                { t: "坚决拒绝，安全第一", s: ["rabbit", "capybara", "shoebill"] },
+                { t: "评估风险后再决定", s: ["wolf", "owl"] }
+            ]},
+            { t: "21. 下雨天忘了带伞，你会：", o: [
+                { t: "冒雨奔跑", s: ["badger", "retriever"] },
+                { t: "等待雨停", s: ["capybara", "shoebill"] },
+                { t: "买一把新的", s: ["cat", "fox"] },
+                { t: "享受雨中漫步", s: ["whale", "deer"] }
+            ]},
+            { t: "22. 你更倾向于哪种工作模式？", o: [
+                { t: "带领团队攻克难关", s: ["lion", "wolf"] },
+                { t: "独自钻研技术或创作", s: ["owl", "manul", "shoebill"] },
+                { t: "与人打交道的公关/销售", s: ["dolphin", "fox"] },
+                { t: "稳定的后勤支持", s: ["capybara", "retriever", "rabbit"] }
+            ]},
+            { t: "23. 听到有人在背后说你坏话，你会：", o: [
+                { t: "冲过去当面对质", s: ["badger", "lion"] },
+                { t: "暗中观察，伺机反击", s: ["fox", "wolf"] },
+                { t: "假装不知道，远离此人", s: ["capybara", "deer"] },
+                { t: "虽然难过，但选择忍耐", s: ["rabbit", "whale"] }
+            ]},
+            { t: "24. 你觉得“成功”意味着：", o: [
+                { t: "受人尊敬，地位显赫", s: ["lion", "wolf"] },
+                { t: "财务自由，随心所欲", s: ["cat", "fox"] },
+                { t: "家庭幸福，平淡是真", s: ["retriever", "capybara"] },
+                { t: "实现了自我价值和梦想", s: ["dolphin", "whale"] }
+            ]},
+            { t: "25. 看到一只流浪猫，你会：", o: [
+                { t: "想带回家养", s: ["retriever", "rabbit"] },
+                { t: "给它买点吃的", s: ["capybara", "quokka"] },
+                { t: "逗它玩一会儿", s: ["cat", "dolphin"] },
+                { t: "远远看着不打扰", s: ["owl", "manul"] }
+            ]},
+            { t: "26. 做决定时，你更多依赖：", o: [
+                { t: "逻辑分析和数据", s: ["owl", "wolf"] },
+                { t: "第一直觉", s: ["fox", "deer", "cat"] },
+                { t: "他人的建议", s: ["rabbit", "retriever"] },
+                { t: "过去的经验", s: ["lion", "badger"] }
+            ]},
+            { t: "27. 你觉得自己的心理年龄是：", o: [
+                { t: "比实际年龄大的老灵魂", s: ["whale", "owl", "capybara"] },
+                { t: "永远长不大的孩子", s: ["quokka", "dolphin", "retriever"] },
+                { t: "和实际年龄相符", s: ["wolf", "lion"] },
+                { t: "时而幼稚时而成熟", s: ["cat", "fox", "manul"] }
+            ]},
+            { t: "28. 面对复杂的说明书，你会：", o: [
+                { t: "从头到尾仔细阅读", s: ["owl", "wolf"] },
+                { t: "直接上手试，不行再看", s: ["badger", "dolphin"] },
+                { t: "让别人帮我弄", s: ["cat", "rabbit"] },
+                { t: "看图示，文字太长不看", s: ["lion", "shoebill"] }
+            ]},
+            { t: "29. 哪种场景最让你感到放松？", o: [
+                { t: "被柔软的被子包裹", s: ["cat", "rabbit"] },
+                { t: "眺望远处的山海", s: ["whale", "wolf", "deer"] },
+                { t: "和好朋友聚餐", s: ["retriever", "quokka"] },
+                { t: "完成一项艰难的任务后", s: ["lion", "badger"] }
+            ]},
+            { t: "30. 你相信命运吗？", o: [
+                { t: "我命由我不由天", s: ["lion", "badger", "wolf"] },
+                { t: "相信缘分天注定", s: ["whale", "deer"] },
+                { t: "顺其自然就好", s: ["capybara", "shoebill"] },
+                { t: "命运是可以被改变的", s: ["fox", "dolphin"] }
+            ]},
+            { t: "31. 在游乐园，你必玩的项目是：", o: [
+                { t: "过山车/跳楼机", s: ["badger", "dolphin"] },
+                { t: "旋转木马", s: ["rabbit", "deer"] },
+                { t: "鬼屋", s: ["fox", "wolf"] },
+                { t: "看花车巡游/吃东西", s: ["capybara", "quokka", "retriever"] }
+            ]},
+            { t: "32. 你如何看待孤独？", o: [
+                { t: "一种享受，自由自在", s: ["cat", "manul", "owl"] },
+                { t: "一种折磨，渴望陪伴", s: ["retriever", "quokka"] },
+                { t: "成长的必修课", s: ["whale", "wolf"] },
+                { t: "无所谓，习惯了", s: ["shoebill", "capybara"] }
+            ]},
+            { t: "33. 你觉得自己的脾气像：", o: [
+                { t: "炸药桶，一点就着", s: ["badger", "manul"] },
+                { t: "闷葫芦，生闷气", s: ["whale", "rabbit"] },
+                { t: "暴风雨，来得快去得快", s: ["lion", "dolphin"] },
+                { t: "温吞水，很难生气", s: ["capybara", "retriever"] }
+            ]},
+            { t: "34. 看到有人插队，你会：", o: [
+                { t: "大声制止", s: ["badger", "lion"] },
+                { t: "翻个白眼", s: ["cat", "fox"] },
+                { t: "默默忍受", s: ["rabbit", "capybara"] },
+                { t: "用眼神杀死他", s: ["wolf", "owl", "manul"] }
+            ]},
+            { t: "35. 你更喜欢哪种沟通方式？", o: [
+                { t: "面对面直接说", s: ["lion", "retriever"] },
+                { t: "文字打字发消息", s: ["cat", "owl", "manul"] },
+                { t: "打电话", s: ["dolphin", "quokka"] },
+                { t: "意念交流（不用多说）", s: ["whale", "shoebill"] }
+            ]},
+            { t: "36. 你觉得在这个世界上，最重要的是：", o: [
+                { t: "勇气", s: ["badger", "lion"] },
+                { t: "善良", s: ["retriever", "deer"] },
+                { t: "智慧", s: ["owl", "fox"] },
+                { t: "快乐", s: ["quokka", "dolphin", "capybara"] }
+            ]},
+            { t: "37. 面对不喜欢的人表白，你会：", o: [
+                { t: "果断拒绝，不留希望", s: ["badger", "wolf"] },
+                { t: "发好人卡，委婉拒绝", s: ["retriever", "rabbit"] },
+                { t: "假装没听懂/开玩笑混过去", s: ["fox", "dolphin"] },
+                { t: "冷处理，不回消息", s: ["cat", "manul"] }
+            ]},
+            { t: "38. 你希望自己老了以后变成什么样？", o: [
+                { t: "受人尊敬的家族长辈", s: ["lion", "wolf"] },
+                { t: "依然时尚酷炫的老顽童", s: ["dolphin", "fox"] },
+                { t: "慈祥和蔼的老人", s: ["capybara", "retriever"] },
+                { t: "隐居山林的神秘人", s: ["owl", "deer"] }
+            ]},
+            { t: "39. 你的手机壁纸通常是：", o: [
+                { t: "自拍或家人朋友", s: ["retriever", "quokka"] },
+                { t: "风景或纯色", s: ["capybara", "whale", "deer"] },
+                { t: "喜欢的动漫/明星", s: ["rabbit", "dolphin"] },
+                { t: "系统默认或极简线条", s: ["owl", "manul", "wolf"] }
+            ]},
+            { t: "40. 最后一个问题，你觉得现在的自己快乐吗？", o: [
+                { t: "非常快乐，知足常乐", s: ["quokka", "capybara", "retriever"] },
+                { t: "还不错，偶尔有烦恼", s: ["dolphin", "rabbit"] },
+                { t: "不太快乐，压力很大", s: ["wolf", "whale"] },
+                { t: "快乐不重要，重要的是成长", s: ["lion", "badger", "owl"] }
+            ]}
+        ];
+
+        // === 3. 逻辑控制 ===
+        let currentQuestionIndex = 0;
+        let scores = {};
+
+        // 初始化分数
+        function initScores() {
+            for (let key in animals) {
+                scores[key] = 0;
+            }
+        }
+
+        // 开始测试
+        function startQuiz() {
+            initScores();
+            document.getElementById('intro').style.display = 'none';
+            document.getElementById('quiz').style.display = 'block';
+            document.getElementById('quiz').classList.add('fade-in');
+            renderQuestion();
+        }
+
+        // 渲染题目
+        function renderQuestion() {
+            const q = questions[currentQuestionIndex];
+            document.getElementById('questionText').innerText = q.t;
+            
+            const optionsHtml = q.o.map((opt, index) => {
+                return `<div class="option-btn" onclick="selectOption(${index})">${opt.t}</div>`;
+            }).join('');
+            
+            document.getElementById('optionsGrid').innerHTML = optionsHtml;
+            
+            // 更新进度条
+            const progress = ((currentQuestionIndex) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+        }
+
+        // 选择选项
+        function selectOption(index) {
+            const q = questions[currentQuestionIndex];
+            const selectedOpt = q.o[index];
+            
+            // 计分
+            selectedOpt.s.forEach(animalKey => {
+                if(scores[animalKey] !== undefined) {
+                    scores[animalKey]++;
+                }
+            });
+
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < questions.length) {
+                renderQuestion();
+            } else {
+                showLoader();
+            }
+        }
+
+        // 显示加载动画
+        function showLoader() {
+            document.getElementById('quiz').style.display = 'none';
+            document.getElementById('loader').style.display = 'block';
+            
+            setTimeout(() => {
+                document.getElementById('loader').style.display = 'none';
+                showResult();
+            }, 1500); // 假装计算1.5秒
+        }
+
+        // 计算并显示结果
+        function showResult() {
+            // 找出最高分的动物
+            let maxScore = -1;
+            let resultKey = '';
+            
+            // 简单的随机打乱，避免同分总是取第一个
+            const shuffledKeys = Object.keys(scores).sort(() => Math.random() - 0.5);
+
+            for (let key of shuffledKeys) {
+                if (scores[key] > maxScore) {
+                    maxScore = scores[key];
+                    resultKey = key;
+                }
+            }
+
+            const data = animals[resultKey];
+            
+            document.getElementById('resultIcon').innerText = data.icon;
+            document.getElementById('resultName').innerText = data.name;
+            document.getElementById('resultEn').innerText = data.en;
+            document.getElementById('resultTag').innerText = data.tag;
+            document.getElementById('resultDesc').innerText = data.desc;
+            
+            // 新增逻辑：填充天赋和职业建议
+            document.getElementById('resultTalent').innerText = data.talent;
+            document.getElementById('resultCareer').innerText = data.career;
+            
+            const keywordsHtml = data.keywords.map(k => `<span class="keyword">#${k}</span>`).join('');
+            document.getElementById('resultKeywords').innerHTML = keywordsHtml;
+
+            document.getElementById('result').style.display = 'block';
+            document.body.scrollTop = 0; // For Safari
+            document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+        }
+
+        // 重新测试
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('intro').style.display = 'block';
+        }
+
+    </script>
+</body>
+</html>
